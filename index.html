@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>贝尔宾团队角色测评 | 专业版 · 九大角色分析</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+            color: #1e2f3a;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.15);
+            overflow: hidden;
+            padding: 2rem 2rem 2.5rem;
+        }
+
+        /* 头部介绍区域 */
+        .hero {
+            background: linear-gradient(120deg, #1B3B4F 0%, #2C5A6E 100%);
+            color: white;
+            padding: 1.8rem 2rem;
+            border-radius: 28px;
+            margin-bottom: 2rem;
+        }
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.75rem;
+        }
+        .hero .intro-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            opacity: 0.94;
+            border-left: 4px solid #FFC857;
+            padding-left: 1.2rem;
+        }
+
+        /* 问卷区域 */
+        .question-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin: 2rem 0 2rem;
+        }
+        .question-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e2edf2;
+            transition: all 0.2s;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            color: #1f3b4c;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #f9fafc;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #dce6ec;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option-item input {
+            margin: 0;
+            accent-color: #2c7da0;
+            cursor: pointer;
+        }
+        .option-item label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2c3e4e;
+            cursor: pointer;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 1.5rem 0 1rem;
+        }
+        .btn {
+            border: none;
+            background: #2c7da0;
+            color: white;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-secondary {
+            background: #5f7f9c;
+        }
+        .btn-secondary:hover {
+            background: #3d5f7c;
+        }
+        .btn:hover {
+            background: #1f5e7e;
+            transform: translateY(-2px);
+        }
+        .error-msg {
+            color: #c44536;
+            background: #ffe9e5;
+            padding: 0.7rem;
+            border-radius: 60px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .hide {
+            display: none;
+        }
+
+        /* 报告区域 */
+        .report-section {
+            background: #ffffff;
+            border-radius: 28px;
+        }
+        .radar-wrapper {
+            max-width: 600px;
+            margin: 0 auto 1rem;
+            background: #FEFEFE;
+            padding: 1rem;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+        }
+        canvas {
+            max-height: 460px;
+            width: 100%;
+        }
+        .score-note {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5f8aa3;
+            margin-bottom: 1.8rem;
+        }
+        .role-card {
+            background: #F4F9FE;
+            border-radius: 32px;
+            padding: 1.5rem 2rem;
+            margin-top: 1rem;
+            border-left: 8px solid #FFB347;
+        }
+        .role-name {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #1B4F6E;
+            line-height: 1.2;
+        }
+        .role-sub {
+            font-size: 0.9rem;
+            color: #3F7E9C;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.3px;
+        }
+        .grid-2col {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .info-box {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            padding: 1rem 1.4rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid #d9e6f0;
+        }
+        .info-box h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #D48C3C;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .info-box p {
+            font-size: 0.95rem;
+            line-height: 1.45;
+            color: #2c4b5f;
+        }
+        .advice-block {
+            background: #fff6ea;
+            border-radius: 24px;
+            padding: 1.2rem 1.6rem;
+            margin-top: 1rem;
+        }
+        .advice-block h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #C96D2A;
+            margin-bottom: 0.6rem;
+        }
+        .insight-text {
+            font-size: 0.98rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        hr {
+            margin: 1.2rem 0;
+            border: none;
+            height: 1px;
+            background: #cfe1ea;
+        }
+        .back-btn {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #8aaec2;
+        }
+        @media (max-width: 680px) {
+            .container {
+                padding: 1.2rem;
+            }
+            .role-name {
+                font-size: 1.5rem;
+            }
+            .info-box {
+                flex: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <div class="hero">
+        <h1>🧩 贝尔宾团队角色测评</h1>
+        <div class="intro-text">
+            贝尔宾团队角色测试（Belbin Team Roles） 是英国管理学家梅雷迪思・贝尔宾（Meredith Belbin） 提出的一套团队协作测评工具，核心是：没有完美的个人，但有完美的团队。它通过问卷评估个体在团队中的行为倾向、贡献方式与人际互动风格，帮助团队识别角色缺口、优化分工、减少内耗、提升整体绩效。<br>
+            <strong>简单说：它测的不是 “能力高低”，而是你在团队里习惯扮演什么角色、用什么方式为团队做贡献。</strong>
+        </div>
+    </div>
+
+    <!-- 问卷区域 -->
+    <div id="surveyArea">
+        <div class="question-grid" id="questionsContainer"></div>
+        <div class="btn-group">
+            <button class="btn" id="submitBtn">📊 生成专业测评报告</button>
+            <button class="btn btn-secondary" id="resetBtn">⟳ 重置所有选项</button>
+        </div>
+        <div id="warningMsg" class="error-msg" style="display: none;"></div>
+    </div>
+
+    <!-- 报告区域 (初始隐藏) -->
+    <div id="reportArea" class="report-section hide">
+        <div class="radar-wrapper">
+            <canvas id="radarChartCanvas" width="500" height="450"></canvas>
+        </div>
+        <div class="score-note">※ 雷达图分数区间0-25，反映各角色行为倾向强度 | 自评结果</div>
+        <div id="roleDetailedInsight"></div>
+        <div class="back-btn">
+            <button class="btn btn-secondary" id="redoTestBtn">🔄 重新测评</button>
+        </div>
+    </div>
+    <footer>基于贝尔宾理论 · 九大角色 | 每个问题凭直觉作答，测出你在团队中最自然的贡献模式</footer>
+</div>
+
+<script>
+    // ---------- 1. 九大角色（依据附件docx命名 + 简称）----------
+    const ROLES = [
+        { key: "plant", chnName: "智多星", short: "PL", category: "思考型·想对方向", contribution: "创意发动机——想象力丰富，提供原创解法，善于解决难题。", weakness: "忽略细节和实操，沉浸自我思维，不善沟通。", summaryIntro: "你是团队的创意源泉，擅长跳出框架，带来突破性构想。但需注意让想法落地并与现实接轨。" },
+        { key: "monitor", chnName: "审议员", short: "ME", category: "思考型·想对方向", contribution: "理性判官——冷静分析，权衡选项，判断准确，极具洞察力。", weakness: "不易鼓动他人，偏批判性，可能略显冷淡。", summaryIntro: "你精于谋略，善于客观评估风险与收益，是团队决策的关键把关者。加强人际感染力会让你的价值倍增。" },
+        { key: "specialist", chnName: "专业师", short: "SP", category: "思考型·想对方向", contribution: "深度专家——提供稀缺的专业知识与技能，专注解决技术难题。", weakness: "贡献面窄，过度拘泥于技术细节。", summaryIntro: "你全情投入专业领域，拥有不可替代的深度。拓宽视野并与团队保持沟通，能发挥更大影响力。" },
+        { key: "shaper", chnName: "鞭策者", short: "SH", category: "行动型·做成事", contribution: "推进器——承压能力强，克服阻力，充满动力推动前进。", weakness: "容易触怒人，显得急躁，不顾他人感受。", summaryIntro: "你有强大的驱动力和勇气，在压力下斗志昂扬，能打破僵局。学会共情与耐心，将更受人信赖。" },
+        { key: "implementer", chnName: "执行者", short: "IMP", category: "行动型·做成事", contribution: "落地者——把点子变成可操作步骤，有条不紊高效执行。", weakness: "不太灵活，对新变化反应较慢。", summaryIntro: "你务实可靠，擅长将愿景转化为现实。保持适度灵活，拥抱创新会让你的执行力更臻完美。" },
+        { key: "completer", chnName: "完成者", short: "CF", category: "行动型·做成事", contribution: "收尾把关——关注细节、期限和质量，追根究底。", weakness: "容易焦虑，拘泥细节，不愿放手。", summaryIntro: "你追求完美，差错在你眼中无处遁形，确保成果高质交付。学会授权与放宽标准，可减轻过度焦虑。" },
+        { key: "coordinator", chnName: "协调者", short: "CO", category: "社交型·拢住人", contribution: "舵手——澄清目标，识别人才，有效授权，凝聚团队。", weakness: "可能被视作操控，推掉个人职责。", summaryIntro: "你成熟自信，善于整合资源与人力，引导团队迈向目标。亲力亲为与更多同理心会加深威信。" },
+        { key: "teamworker", chnName: "凝聚者", short: "TW", category: "社交型·拢住人", contribution: "润滑剂——倾听、化解摩擦，促进合作，避免分裂。", weakness: "紧急关头优柔寡断，回避冲突。", summaryIntro: "你圆融练达，是团队的情感纽带，善于支持他人。在关键时刻勇于直言、果断决策，将更具影响力。" },
+        { key: "resource", chnName: "外交家", short: "RI", category: "社交型·拢住人", contribution: "触角——外向热情，开拓资源与人脉，带来新机会。", weakness: "初期热忱减退后可能失去兴趣，跟进不足。", summaryIntro: "你善于沟通，为人脉和资源注入活力，为团队打开局面。加强后续落实能力，会让你的贡献更为持久。" }
+    ];
+    const roleMap = new Map(ROLES.map(r => [r.key, r]));
+
+    // ---------- 2. 构建45道题目（每个角色至少5题，穿插混合）----------
+    const questionsBankRaw = [
+        // 智多星 PLANT (5)
+        { text: "我经常提出新颖甚至颠覆常规的创意想法。", roleKey: "plant" },
+        { text: "我喜欢独自深入思考，为难题找到独特的突破口。", roleKey: "plant" },
+        { text: "在脑力激荡时，我总能为团队提供不同的角度。", roleKey: "plant" },
+        { text: "我擅长打破思维定式，产生突破性方案。", roleKey: "plant" },
+        { text: "相比执行细节，我更乐意构思策略和原创概念。", roleKey: "plant" },
+        // 审议员 MONITOR (5)
+        { text: "我习惯理性分析，对决策的利弊进行冷静评估。", roleKey: "monitor" },
+        { text: "我擅长从多个方案中找出最符合逻辑的选项。", roleKey: "monitor" },
+        { text: "我经常在团队兴奋提案时，指出潜在风险和盲点。", roleKey: "monitor" },
+        { text: "我重视数据和事实，不易被情绪或煽动影响。", roleKey: "monitor" },
+        { text: "做重大决定前，我会要求看到充分依据。", roleKey: "monitor" },
+        // 专业师 SPECIALIST (5)
+        { text: "我致力于在专业领域钻研，成为该领域的权威。", roleKey: "specialist" },
+        { text: "我会不断学习专业知识，并乐于分享深度见解。", roleKey: "specialist" },
+        { text: "团队遇到专业性难题时，我常提供关键的技术建议。", roleKey: "specialist" },
+        { text: "我倾向用专业技能为团队创造独特价值。", roleKey: "specialist" },
+        { text: "我喜欢深度工作胜过泛泛的社交或管理事务。", roleKey: "specialist" },
+        // 鞭策者 SHAPER (5)
+        { text: "我习惯挑战低效或拖沓的工作方式，推动团队前进。", roleKey: "shaper" },
+        { text: "当团队缺乏动力时，我会主动激励并施加适当压力。", roleKey: "shaper" },
+        { text: "我喜欢克服障碍，遇到阻力反而更激发我的干劲。", roleKey: "shaper" },
+        { text: "在压力下我能够快速决断，不畏惧矛盾冲突。", roleKey: "shaper" },
+        { text: "我常质疑“一直以来的做法”，并推动变革。", roleKey: "shaper" },
+        // 执行者 IMPLEMENTER (5)
+        { text: "我倾向于将团队讨论转化为可执行的步骤和计划。", roleKey: "implementer" },
+        { text: "我擅长有条理地推进工作，遵循现有的规则和流程。", roleKey: "implementer" },
+        { text: "相比提出新奇想法，我更乐意把想法落地变成现实。", roleKey: "implementer" },
+        { text: "我做事可靠，能持续完成分内任务，让人放心。", roleKey: "implementer" },
+        { text: "在团队中，我常扮演让计划从纸面走向行动的角色。", roleKey: "implementer" },
+        // 完成者 COMPLETER (5)
+        { text: "我十分注重细节，会反复检查工作中的错误和疏漏。", roleKey: "completer" },
+        { text: "项目截止前，我会主动完善收尾工作，确保完美交付。", roleKey: "completer" },
+        { text: "我容易发现报告中遗漏的点或计划中的小瑕疵。", roleKey: "completer" },
+        { text: "我有时因过度追求完美而花费额外时间打磨成果。", roleKey: "completer" },
+        { text: "我擅长检查流程，保证最终成果符合高标准。", roleKey: "completer" },
+        // 协调者 COORDINATOR (5)
+        { text: "我擅长明确团队目标，引导不同成员发挥所长。", roleKey: "coordinator" },
+        { text: "我能客观地倾听各方意见，并促成共识。", roleKey: "coordinator" },
+        { text: "我喜欢扮演统筹角色，擅长授权和资源调配。", roleKey: "coordinator" },
+        { text: "在团队混乱时，我会主动梳理分工和责权。", roleKey: "coordinator" },
+        { text: "我擅长帮助团队聚焦最终目标，避免跑偏。", roleKey: "coordinator" },
+        // 凝聚者 TEAMWORKER (5)
+        { text: "我善于建立融洽的人际关系，并化解成员间的摩擦。", roleKey: "teamworker" },
+        { text: "我会留意成员的情绪并给予支持，促进协作。", roleKey: "teamworker" },
+        { text: "我倾向于团队和谐，愿意为了集体妥协个人想法。", roleKey: "teamworker" },
+        { text: "我喜欢营造包容的氛围，让每个人都感觉被重视。", roleKey: "teamworker" },
+        { text: "我常主动协助队友，不太喜欢过度竞争。", roleKey: "teamworker" },
+        // 外交家 RESOURCE (5)
+        { text: "我喜欢社交，善于与外部人脉建立联系并获取资源。", roleKey: "resource" },
+        { text: "我经常为团队带来新的机会、消息或外部支持。", roleKey: "resource" },
+        { text: "我擅长发掘新工具、新渠道来提升团队效率。", roleKey: "resource" },
+        { text: "我乐于参加行业交流，把外部的灵感带回团队。", roleKey: "resource" },
+        { text: "我适应力强，能快速整合不同资源解决问题。", roleKey: "resource" }
+    ];
+    // 随机穿插题目 (确保不按角色连续)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    const shuffledQuestions = shuffleArray([...questionsBankRaw]);
+    const MAX_SCORE = 25; // 每个角色总分5题*5分
+
+    // 丰富角色深度建议 (专业提升 + 工作环境、展示自我，参照PDF风格)
+    const roleDevelopment = {
+        plant: { 
+            strengths: "创意丰富，思维开阔，解决棘手难题。", 
+            advice: "提升建议：多与执行者合作，将想法拆解为落地计划；学会用他人理解的语言沟通创意；接纳现实约束，培养项目意识。",
+            workEnv: "适合鼓励创新、允许试错的环境，与务实型搭档互补。",
+            showYourself: "展示你的前瞻性思维，主动提出创造性解决方案，但也要倾听实施反馈。"
+        },
+        monitor: {
+            strengths: "逻辑严谨，判断公正，避免团队草率决策。",
+            advice: "提升建议：适当加快决策节奏，辅以鼓舞性语言；参加执行过程，增加柔性；多用建设性方式提出批评。",
+            workEnv: "需要客观分析的工作，如风险评估、策略审核，并配合有魄力的推动者。",
+            showYourself: "强调你的分析能力和审慎态度，在关键决策时提供数据支撑。"
+        },
+        specialist: {
+            strengths: "深厚专业底蕴，技术壁垒的攻坚者。",
+            advice: "提升建议：拓展跨领域知识，用通俗语言传递专长；主动参与团队协作项目，避免单兵作战。",
+            workEnv: "专业研究、技术顾问或需要深度知识的岗位，与资源调查者搭配获取前沿信息。",
+            showYourself: "展现你的专业热情和权威，主动分享专业知识为团队赋能。"
+        },
+        shaper: {
+            strengths: "目标感强，敢于挑战，驱动成果。",
+            advice: "提升建议：控制情绪和压力表达，尊重他人节奏；培养耐心倾听，适当妥协换取共识。",
+            workEnv: "高挑战、快节奏的变革环境，搭配协调者和凝聚者能平衡团队氛围。",
+            showYourself: "强调你的推动力与抗压性，在项目瓶颈期挺身而出。"
+        },
+        implementer: {
+            strengths: "高效可靠，执行落地，组织有序。",
+            advice: "提升建议：拥抱变化，尝试新方法；主动向创新者学习灵活性；定期反思流程改进。",
+            workEnv: "稳定、结构清晰的组织，与智多星搭档将创意完美落地。",
+            showYourself: "展示你的计划与执行力，用实际成果赢得信任。"
+        },
+        completer: {
+            strengths: "精益求精，把控细节，质量至上。",
+            advice: "提升建议：学习“足够好”原则，信任队友；合理分配时间给核心任务；善用清单但避免完美主义瘫痪。",
+            workEnv: "需要严格交付质量的岗位，与鞭策者合作能提升整体效率。",
+            showYourself: "强调你的责任心和严谨，成为团队最后的质量守门员。"
+        },
+        coordinator: {
+            strengths: "整合资源，明确方向，善于授权。",
+            advice: "提升建议：亲力亲为部分关键任务以示担当；多与团队成员建立深层信任；避免过度依赖权威。",
+            workEnv: "跨部门协作或复杂项目管理，与执行者搭配推动落地。",
+            showYourself: "展现你的整合能力和公正性，让人感觉被赋能。"
+        },
+        teamworker: {
+            strengths: "高情商，促进和谐，支持他人。",
+            advice: "提升建议：勇敢面对冲突，坚守原则；在必要时刻果断表达观点；平衡同理心与决策魄力。",
+            workEnv: "需要高度协作或人际关系复杂的团队，搭配鞭策者形成刚柔并济。",
+            showYourself: "突出你善于倾听与协调的本领，成为团队凝聚力的核心。"
+        },
+        resource: {
+            strengths: "人脉广泛，开拓机会，信息敏感。",
+            advice: "提升建议：建立跟进系统，把初期的机会落实为项目；与执行者合作管理后续；保持热情同时关注细节。",
+            workEnv: "对外联络、市场开拓或新业务探索，与完成者搭档避免虎头蛇尾。",
+            showYourself: "展示你的外向洞察力，为团队引入外部资源与创新可能。"
+        }
+    };
+
+    // ---------- DOM 元素 ----------
+    const questionsContainer = document.getElementById("questionsContainer");
+    const surveyArea = document.getElementById("surveyArea");
+    const reportArea = document.getElementById("reportArea");
+    const warningDiv = document.getElementById("warningMsg");
+    let chartInstance = null;
+
+    // 渲染问卷
+    function renderQuestions() {
+        questionsContainer.innerHTML = "";
+        shuffledQuestions.forEach((q, idx) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
+            card.innerHTML = `
+                <div class="question-text">${idx+1}. ${q.text}</div>
+                <div class="options" data-qidx="${idx}">
+                    ${[1,2,3,4,5].map(score => `
+                        <label class="option-item">
+                            <input type="radio" name="q${idx}" value="${score}">
+                            <span>${score===1?"非常不同意":score===2?"不同意":score===3?"中立":score===4?"同意":"非常同意"}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            questionsContainer.appendChild(card);
+        });
+    }
+
+    // 计算得分
+    function computeScores() {
+        let scores = {};
+        ROLES.forEach(r => { scores[r.key] = 0; });
+        for (let i = 0; i < shuffledQuestions.length; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (!selected) return null;
+            const val = parseInt(selected.value, 10);
+            const roleKey = shuffledQuestions[i].roleKey;
+            scores[roleKey] += val;
+        }
+        return scores;
+    }
+
+    // 获取主导角色 (最高分)
+    function getDominantRole(scores) {
+        let maxVal = -1, dominant = null;
+        for (let [key, val] of Object.entries(scores)) {
+            if (val > maxVal) { maxVal = val; dominant = key; }
+        }
+        return { dominantKey: dominant, maxScore: maxVal };
+    }
+
+    // 绘制雷达图
+    function renderRadar(scores) {
+        const ctx = document.getElementById("radarChartCanvas").getContext("2d");
+        if (chartInstance) chartInstance.destroy();
+        const labels = ROLES.map(r => `${r.chnName} (${r.short})`);
+        const data = ROLES.map(r => scores[r.key]);
+        chartInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '团队角色倾向得分 (满分25)',
+                    data: data,
+                    backgroundColor: 'rgba(44, 125, 160, 0.2)',
+                    borderColor: '#2c7da0',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#f4a261',
+                    pointBorderColor: '#1f5e7e',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: { r: { beginAtZero: true, max: 25, ticks: { stepSize: 5 } } },
+                plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} 分` } } }
+            }
+        });
+    }
+
+    // 生成专业报告内容 (融合贡献、缺点、发展建议等)
+    function buildReportContent(dominantKey, scores) {
+        const role = roleMap.get(dominantKey);
+        const dev = roleDevelopment[dominantKey];
+        const scoreValue = scores[dominantKey];
+        // 参照PDF风格，提供“基于自评”的定性角色总结
+        return `
+            <div class="role-card">
+                <div class="role-name">✨ ${role.chnName} (${role.short}) · ${role.category}</div>
+                <div class="role-sub">基于你的自评得分 ${scoreValue}/25 分，你在团队中最倾向扮演的角色是「${role.chnName}」</div>
+                
+                <div class="grid-2col">
+                    <div class="info-box">
+                        <h4>📌 核心贡献</h4>
+                        <p>${role.contribution}</p>
+                        <h4 style="margin-top:12px">⚠️ 可允许的弱点</h4>
+                        <p>${role.weakness}</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>🌟 专业总结概述</h4>
+                        <p>${role.summaryIntro}</p>
+                        <h4 style="margin-top:12px">💪 你的突出优势</h4>
+                        <p>${dev.strengths}</p>
+                    </div>
+                </div>
+                
+                <div class="advice-block">
+                    <h4>📈 改进提升建议</h4>
+                    <p class="insight-text">${dev.advice}</p>
+                    <h4>🏢 适宜工作环境 & 协作贴士</h4>
+                    <p class="insight-text">${dev.workEnv}</p>
+                    <h4>🎤 展示自己</h4>
+                    <p class="insight-text">${dev.showYourself}</p>
+                </div>
+                <hr />
+                <div style="font-size:0.85rem; color:#3a6d8c; background:#F0F5FA; padding:0.8rem; border-radius: 20px;">
+                💬 贝尔宾洞察：没有完美的个人，但有完美的团队。了解你的主导角色后，尝试主动与互补角色合作（如${role.chnName}搭配${dominantKey === 'plant' ? '执行者' : dominantKey === 'monitor' ? '鞭策者' : '协调者'}等），能显著提升整体效能。定期回顾团队角色构成，发挥长板，管理短板。
+                </div>
+            </div>
+        `;
+    }
+
+    function showReport(scores) {
+        const { dominantKey } = getDominantRole(scores);
+        renderRadar(scores);
+        const insightHtml = buildReportContent(dominantKey, scores);
+        document.getElementById("roleDetailedInsight").innerHTML = insightHtml;
+        surveyArea.classList.add("hide");
+        reportArea.classList.remove("hide");
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onSubmit() {
+        const scores = computeScores();
+        if (!scores) {
+            warningDiv.style.display = "block";
+            warningDiv.innerText = "⚠️ 尚有未回答的题目，请完成全部45道题目再生成报告。";
+            return;
+        }
+        warningDiv.style.display = "none";
+        showReport(scores);
+    }
+
+    function resetAllRadios() {
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        warningDiv.style.display = "none";
+    }
+
+    function redoTest() {
+        resetAllRadios();
+        reportArea.classList.add("hide");
+        surveyArea.classList.remove("hide");
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 初始化
+    renderQuestions();
+    document.getElementById("submitBtn").addEventListener("click", onSubmit);
+    document.getElementById("resetBtn").addEventListener("click", resetAllRadios);
+    document.getElementById("redoTestBtn").addEventListener("click", redoTest);
+</script>
+</body>
+</html>
